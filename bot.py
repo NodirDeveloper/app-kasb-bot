@@ -703,9 +703,16 @@ async def callback_handler(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
     if data == "task_list_close":
         try:
             await q.delete_message()
-            ctx.user_data.get("bot_msgs", []).clear()
         except Exception:
             pass
+        ctx.user_data["bot_msgs"] = []
+        _set_state(ctx, "main_menu")
+        msg = await ctx.bot.send_message(
+            q.message.chat_id,
+            "Asosiy menyu",
+            reply_markup=main_kb(_is_admin(uid))
+        )
+        ctx.user_data["bot_msgs"] = [msg.message_id]
         return
 
     # ── Kechki interaktiv tekshiruv ──────────────────────────────────────────
